@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Time the plain step() loop over ZEXALL, pinned to one core, under several
 # code layouts, and report each plus the minimum.
 #

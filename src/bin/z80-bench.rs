@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Speed benchmark: a plain `step()` loop over a manifest (ZEXALL by
 //! default) with the `cpm-minimal` traps, no trace records and no state
 //! capture. This is the loop z80-rust's README "Speed" section describes,

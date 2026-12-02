@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Sampling profiler for one process, using ptrace instead of perf.
 
 perf_event_open is disabled for unprivileged users on the build machine

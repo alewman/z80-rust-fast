@@ -19,7 +19,7 @@ Where it stands (2026-09-08): ZEXALL's 5,764,169,474 instructions in
 Z80) and 15.1 s with the optional PGO build, from 69.3 s as forked on the
 same measure (60.1 s once code placement is controlled for). Every change
 is one commit with its measurement, in the table under "Speed", and the
-whole six-rung ladder passes (table under "Certification"). The same
+whole seven-rung ladder passes (table under "Certification"). The same
 commit runs ZEXALL in 15.7 s, and 14.5 s with PGO, on a Ryzen 7 9800X3D;
 that machine has its own section under "Speed".
 
@@ -63,13 +63,13 @@ Linux x86_64 (i9-13900K) with rustc 1.93.1, CPython 3.14.4 and PyPy 7.3.20:
 
 | Rung | What | Result | Last run at | Script |
 | --- | --- | --- | --- | --- |
-| 1 | The three example manifests diff clean against the reference | `traces are identical` x3 | the `b62891b` merge | `rung1.sh` |
-| 2 | SingleStepTests, 1,604 files: registers, RAM, port order, T-states, and on every case the kinds and order of the accesses `step()` makes against the access-timing table | `TOTAL: 1604000 passed, 0 failed, 0 not implemented / 1604000 cases` | the `b62891b` merge | `rung2.sh` |
+| 1 | The three example manifests diff clean against the reference | `traces are identical` x3 | the 2026-12-02 provenance merge (headers and the rung-6 runner; no core change) | `rung1.sh` |
+| 2 | SingleStepTests, 1,604 files: registers, RAM, port order, T-states, and on every case the kinds and order of the accesses `step()` makes against the access-timing table | `TOTAL: 1604000 passed, 0 failed, 0 not implemented / 1604000 cases` | the 2026-12-02 provenance merge (headers and the rung-6 runner; no core change) | `rung2.sh` |
 | 3 | ZEXALL and ZEXDOC in lockstep against the reference, 116 segments of 50,000,000 records each | `zexall: every segment identical` and `zexdoc: every segment identical`, 5,764,169,474 records each, at the merge (2026-10-13) and before it at `2a5eac5` | the `b62891b` merge | `rung3.sh` |
 | 4 | z80test natively: `z80full`, `z80ccf`, `z80memptr` | all three `Result: all tests passed.` | the `b62891b` merge | `rung4.sh` |
-| 5 | The ten interrupt scenarios as manifests with events, plus three for the behaviour `b62891b` changed: `ei-ei-rearms-delay`, `ei-di-leaves-delay-zero`, `reset-clears-i-r` | all thirteen `traces are identical` | the `b62891b` merge | `rung5.sh` |
-| 6 | FUSE 1.6.0's core test set, 1,356 cases, six explained divergences pinned | `1350 agree, 6 expected divergences, 0 unexpected` | the `b62891b` merge | `rung6.sh` |
-| 7 | `timing::instruction_timing` answers as the reference's does, for every form the lookup distinguishes | `instruction_timing: 6180 forms, every answer identical` | the `b62891b` merge | `rung7.sh` |
+| 5 | The ten interrupt scenarios as manifests with events, plus three for the behaviour `b62891b` changed: `ei-ei-rearms-delay`, `ei-di-leaves-delay-zero`, `reset-clears-i-r` | all thirteen `traces are identical` | the 2026-12-02 provenance merge (headers and the rung-6 runner; no core change) | `rung5.sh` |
+| 6 | FUSE 1.6.0's core test set, 1,356 cases, six explained divergences pinned | `1350 agree, 6 expected divergences, 0 unexpected` (runner rewritten 2026-12-02 from a description of the file format, see `docs/provenance.md`) | the 2026-12-02 provenance merge (headers and the rung-6 runner; no core change) | `rung6.sh` |
+| 7 | `timing::instruction_timing` answers as the reference's does, for every form the lookup distinguishes | `instruction_timing: 6180 forms, every answer identical` | the 2026-12-02 provenance merge (headers and the rung-6 runner; no core change) | `rung7.sh` |
 
 Before the merge, rungs 1, 2, 4, 5 and 6 were re-run clean on every commit
 that touched `src/` or the build profile, and rung 3 passed at `2a5eac5` (every
@@ -80,7 +80,7 @@ plus `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test`.
 ### Reproducing
 
 ```text
-scripts/fetch_z80python.sh           # z80-python at b62891b into external/, with a venv
+scripts/fetch_z80python.sh           # z80-python at b59c80b (b62891b before the rewrite: same tree) into external/, with a venv
 scripts/fetch_test_vectors.sh        # SingleStepTests/z80 at the pinned revision into external/
 scripts/rung1.sh
 scripts/rung2.sh
@@ -469,4 +469,7 @@ are [docs/z80-rust-handoff-brief.md](docs/z80-rust-handoff-brief.md) and
 
 MIT, like both parents. The SingleStepTests corpus (MIT), the ZEX
 exercisers (GPL-2.0), z80test (MIT), and FUSE's tests (GPL-2.0) are
-external and not bundled.
+external and not bundled. `src/access_timing.rs` is derived, through
+z80-python's table, from the SingleStepTests corpus (MIT, (c) 2024
+SingleStepTests), whose generator is a port of the ares Z80 core (ISC); the
+notice is in [NOTICE.md](NOTICE.md).

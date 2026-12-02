@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! `last_instruction_bytes()` for instructions longer than the inline
 //! buffer: a run of DD/FD prefixes has no length bound, and no conformance
 //! manifest records an instruction longer than five bytes, so the spill

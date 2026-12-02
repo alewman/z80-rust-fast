@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! A fast Rust Z80 instruction core, forked from `z80-rust` and kept
 //! provably equivalent to `z80-python` at every processor boundary.
 //!

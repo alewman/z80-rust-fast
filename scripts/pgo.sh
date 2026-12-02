@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Profile-guided optimization, as an optional build: instrument, run the
 # training workloads, merge the profile, rebuild with it, and time the
 # result the same way scripts/bench.sh does. The output binaries are under

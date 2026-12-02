@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Expand grouped dispatch arms into one arm per opcode with literal arguments.
 
 The dispatch tables were written as grouped `match` arms such as
