@@ -1,5 +1,9 @@
 # z80-rust-fast
 
+> **Lineage:** z80-python → z80-rust → **z80-rust-fast** · boards: megadrive-rust-fast,
+> neogeo-rust-fast, emu-galaga, galaga-remix, z80-wasm · fixes start in z80-python and flow down
+> by merges · [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+
 A fast Rust Z80 instruction core, forked from
 [z80-rust](https://github.com/alewman/z80-rust) and kept provably equivalent
 to [z80-python](https://github.com/alewman/z80-python) at every processor
