@@ -35,6 +35,6 @@ pub mod timing;
 #[cfg(feature = "std")]
 pub mod trace;
 
-pub use crate::core::{Bus, Fault, Z80};
+pub use crate::core::{Bus, Fault, M1Cycle, Z80};
 pub use crate::flags::Flags;
 pub use crate::state::CpuState;

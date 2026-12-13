@@ -42,13 +42,30 @@ fork as one merge commit. All seven rungs pass on it, rung 3 included (see
 before the merge, which touches no hot path except one comparison in
 `step()`.
 
+**Merged with z80-rust at z80-python `4eb77a6` (2026-12-13): the optional `read_m1`
+hook.** z80-rust's transcription of the hook (`0489e5e`, merged there as `8b9a2b6`) and its
+repin (`ecf8054`) came in as one merge: `M1Cycle`, and two provided `Bus` methods,
+`has_read_m1()` (false by default) and `read_m1(addr, kind)`, called for every M1 cycle
+(opcode and prefix fetches, each HALT cycle, the NMI response, the interrupt acknowledge)
+only when a host returns true. Every fetch in this fork goes through `fetch_byte`, so the
+hook sits where z80-rust has it. `tests/m1_cycles.rs` (12 tests) passes here. A host that
+does not override the hook compiles to the same machine code as before the merge (MEASURED,
+release builds of `a22d147` and the merge, `objdump -d` with addresses, symbol hashes and
+alignment padding normalised away): `z80-bench` in all three layouts identical,
+`z80-z80test` identical, `z80-trace` and `z80-vectors` identical except that two `memchr`
+functions are placed elsewhere. So the hook costs nothing unused, and rungs 3 and 4, whose
+binaries did not change, stand as last run; rungs 1, 2, 4, 5, 6 and 7 were re-run on the
+merge anyway (below). The layout sweep (`scripts/bench.sh`, three rounds alternating
+before/after on CPU 4 of a loaded machine) gave minimums of 17.73 / 17.99 s (default),
+17.90 / 18.01 s (noalign), 17.60 / 17.43 s (nf5): noise either way, as identical code says.
+
 ## Certification
 
 Pinned oracles, as `docs/conformance.md` in z80-python requires:
 
 | What | Version |
 | --- | --- |
-| z80-python (reference core and conformance kit) | main at commit `b59c80b`, which was `b62891b` before z80-python's history rewrite (after 0.4.0: the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table; the commit megadrive-python pins). Earlier pins: `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
+| z80-python (reference core and conformance kit) | main at commit `4eb77a6`, the merge of the optional `read_m1` hook (tree `5c5b7e3`, the same as `5434349`). Earlier pins: `b59c80b` (`b62891b` before z80-python's history rewrite: after 0.4.0, the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table), `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
 | Trace schema | version 1 |
 | SingleStepTests/z80 corpus | revision `ebe1875d48f374bcfd4b505d8eb8ee751568b5f7` |
 | raxoft/z80test | release 1.2a |
@@ -84,7 +101,7 @@ plus `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test`.
 ### Reproducing
 
 ```text
-scripts/fetch_z80python.sh           # z80-python at b62891b into external/, with a venv
+scripts/fetch_z80python.sh           # z80-python at 4eb77a6 into external/, with a venv
 scripts/fetch_test_vectors.sh        # SingleStepTests/z80 at the pinned revision into external/
 scripts/rung1.sh
 scripts/rung2.sh
