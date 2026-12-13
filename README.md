@@ -17,20 +17,20 @@ handler names, the same explicit if-chain dispatch, and the hardware
 comments carried over. Nothing is redesigned; where a difference was forced
 by the language it is described in the module header.
 
-## Branch `m1-fetch-hook` (local, 2026-12-07)
+## The `read_m1` hook
 
-This branch transcribes z80-python's optional `read_m1(address, kind)` hook from its branch
-`m1-fetch-hook-rebased` at `5434349` (the commit colecovision-python pins; it sits directly on
-`b59c80b`, this crate's pin, and has not reached z80-python's main line). In Rust the hook is
-two provided methods of `Bus`: `has_read_m1()` (false by default: the reference's
-`read_m1=None`) and `read_m1(addr, kind)` with `M1Cycle::{Fetch, Halt, Nmi, Acknowledge}`. A
-host that does not override them is unchanged: rungs 1, 2, 5, 6 and 7 re-run on this branch
-2026-12-07 with the results below (rung 2 1,604,000 of 1,604,000; FUSE 1,350 agree, 6
-expected; 6,180 timing forms identical); rungs 3 and 4 were not re-run (their inputs are not
-in this checkout). `tests/m1_cycles.rs` transcribes the reference's `tests/test_m1_cycles.py`
-(12 tests; its debugger and constructor-validation tests have no counterpart). The ColecoVision
-board (colecovision-rust) is its consumer. It merges into main once the hook reaches
-z80-python's main line.
+z80-python's optional `read_m1(address, kind)` hook is on both main lines: z80-python merged
+it as `4eb77a6` (tree-identical to `5434349`, the branch commit transcribed here in `0489e5e`)
+and this crate merged it as `8b9a2b6`. In Rust the hook is two provided methods of `Bus`:
+`has_read_m1()` (false by default: the reference's `read_m1=None`) and `read_m1(addr, kind)`
+with `M1Cycle::{Fetch, Halt, Nmi, Acknowledge}`. A host that does not override them is
+unchanged. `tests/m1_cycles.rs` transcribes the reference's `tests/test_m1_cycles.py` (12
+tests; its debugger and constructor-validation tests have no counterpart). Only boards that
+see M1 cycles call it (colecovision-rust, for the M1 wait).
+
+Rungs 1, 2, 5, 6 and 7 re-ran on the `4eb77a6` pin 2026-12-13 with the results in the table
+below. Rungs 3 and 4 were not re-run: no host there overrides the hook, and their results
+stand from `b62891b`.
 
 ## Certification
 
@@ -38,7 +38,7 @@ Pinned oracles, as `docs/conformance.md` in z80-python requires:
 
 | What | Version |
 | --- | --- |
-| z80-python (reference core and conformance kit) | main at commit `b59c80b`, which was `b62891b` before z80-python's history rewrite (after 0.4.0: the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table; the commit megadrive-python pins). Earlier pins: `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
+| z80-python (reference core and conformance kit) | main at commit `4eb77a6`, the merge of the optional `read_m1` hook (tree `5c5b7e3`, the same as `5434349`). Earlier pins: `b59c80b` (`b62891b` before z80-python's history rewrite: after 0.4.0, the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table), `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
 | Trace schema | version 1 |
 
 **History rewrite (2026-11-19).** z80-python's history was rewritten to drop GPL test
@@ -72,7 +72,7 @@ without needing Python).
 ### Reproducing
 
 ```text
-scripts/fetch_z80python.sh           # z80-python at b62891b into external/, with a venv
+scripts/fetch_z80python.sh           # z80-python at 4eb77a6 into external/, with a venv
 scripts/fetch_test_vectors.sh        # SingleStepTests/z80 at the pinned revision into external/
 scripts/rung1.sh
 scripts/rung2.sh

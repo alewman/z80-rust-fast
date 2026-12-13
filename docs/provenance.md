@@ -1,7 +1,8 @@
 # Provenance
 
 z80-rust is a Rust transcription of z80-python (module for module; the
-reference pin is `b59c80b`, `b62891b` before the history rewrite). It inherits z80-python's verdicts: see
+reference pin is `4eb77a6`, z80-python main's merge of the `read_m1` hook; earlier
+`b59c80b`, `b62891b` before the history rewrite). It inherits z80-python's verdicts: see
 z80-python's `docs/provenance.md` (audit of 2026-11-13, wave 1), in short
 clean, with citations owed for the SingleStepTests generator (MIT) and its
 ares (ISC) lineage. This file covers only what this repository adds. No GPL or
