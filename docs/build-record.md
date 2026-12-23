@@ -1,4 +1,11 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Build record
+
+> **History.** This is the fork's build record of September 2026, kept as it was written,
+> except that on 2026-12-22 one machine path was shortened. The commits it names are from
+> before the history was rewritten on 2026-11-19 (author name only; no tree changed). The
+> current state is in [status.md](status.md) and the full speed record in [fast.md](fast.md);
+> where they differ from this record, they are right.
 
 What happened when [handoff-brief.md](handoff-brief.md) was run, in the
 order it happened, with the numbers. Timestamps are local (PDT). The
@@ -71,7 +78,7 @@ transcription this repository forks has its own record in
 - **08:29 and 08:33, flags as one byte** (653281c, 2a5eac5): 20.5 s to
   19.7 s; the second commit is neutral on ZEXALL and done for consistency.
 - **08:35, rung 3 launched** on 2a5eac5 from a worktree
-  (`/data/emu/z80-rust-fast-wt`), CPUs 10-31, 22 PyPy jobs, ZEXALL then
+  (`z80-rust-fast-wt`), CPUs 10-31, 22 PyPy jobs, ZEXALL then
   ZEXDOC, so the dispatch and flag changes are proven at the lockstep rung
   while the build-profile work continues on the other cores.
 - **08:37 to 08:50, build profile.** Fat LTO and one codegen unit
