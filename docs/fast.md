@@ -7,8 +7,8 @@
 > every commit under three code layouts, the second machine, the baseline profile, the fourteen
 > optimisations (two of them tried and not kept: items 7 and 13), the features and binaries.
 > The current counts, commits and dates are in [status.md](status.md); where they differ from
-> this page, they are right. Relative links below were written for the repository root:
-> `docs/handoff-brief.md` is [handoff-brief.md](handoff-brief.md) and so on.
+> this page, they are right. The four relative links at "Where the brief is" were re-pointed
+> so they work from this directory.
 
 > **Lineage:** z80-python → z80-rust → **z80-rust-fast** · boards: megadrive-rust-fast,
 > neogeo-rust-fast, emu-galaga, galaga-remix, z80-wasm · fixes start in z80-python and flow down
@@ -490,11 +490,11 @@ their reference traces), [#4](https://github.com/alewman/z80-python/pull/4)
 
 ## Where the brief is
 
-[docs/handoff-brief.md](docs/handoff-brief.md) is the prompt this
-repository is built from, verbatim, and [docs/build-record.md](docs/build-record.md)
+[docs/handoff-brief.md](handoff-brief.md) is the prompt this
+repository is built from, verbatim, and [docs/build-record.md](build-record.md)
 is what happened when it was run. The transcription's own brief and record
-are [docs/z80-rust-handoff-brief.md](docs/z80-rust-handoff-brief.md) and
-[docs/z80-rust-build-record.md](docs/z80-rust-build-record.md).
+are [docs/z80-rust-handoff-brief.md](z80-rust-handoff-brief.md) and
+[docs/z80-rust-build-record.md](z80-rust-build-record.md).
 
 ## License
 
