@@ -142,6 +142,9 @@ The behaviour is z80-python's, by way of z80-rust, and so are its sources: Zilog
 User Manual* (UM0080) and Sean Young's *The Undocumented Z80 Documented*. The checks are
 raxoft's z80test (MIT), Frank Cringle's ZEXDOC and ZEXALL (GPL-2.0), SingleStepTests z80 (MIT,
 (c) 2024 SingleStepTests; its generator is a port of the ares Z80 core, ISC) and FUSE 1.6.0's
-core tests (GPL-2.0). The access-timing table (`src/access_timing.rs`) is generated from
-z80-python's, which is derived from the SingleStepTests corpus.
+core tests (GPL-2.0; the runner, `src/bin/z80-fuse.rs`, is z80-rust's transcription of
+z80-python's, which was written from a description of the file format, not from FUSE's code).
+The access-timing table (`src/access_timing.rs`) is generated from z80-python's, which is
+derived from the SingleStepTests corpus; the SingleStepTests notice, and the ares lineage, are
+in [NOTICE.md](NOTICE.md). Every code file carries `SPDX-License-Identifier: MIT`.
 [docs/provenance.md](docs/provenance.md) has the record.

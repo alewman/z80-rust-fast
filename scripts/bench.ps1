@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Windows port of scripts/bench.sh: time the plain step() loop over ZEXALL,
 # pinned to one logical CPU, under the same three code layouts, and report
 # each plus the minimum.
