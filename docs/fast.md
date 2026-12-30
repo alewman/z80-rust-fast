@@ -105,8 +105,8 @@ Linux x86_64 (i9-13900K) with rustc 1.93.1, CPython 3.14.4 and PyPy 7.3.20:
 Before the merge, rungs 1, 2, 4, 5 and 6 were re-run clean on every commit
 that touched `src/` or the build profile, and rung 3 passed at `2a5eac5` (every
 source-level optimization) and at the fork point. CI
-(`.github/workflows/ci.yml`) reproduces rungs 1, 2, 5, 6 and 7 on every push,
-plus `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test`.
+(`.github/workflows/ci.yml`) reproduces rungs 1, 2, 5 and 7 on every push (until
+2026-12-30 also rung 6, whose GPL-2.0 data this repository no longer fetches), plus `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test`.
 
 ### Reproducing
 
@@ -120,8 +120,7 @@ JOBS=30 scripts/rung3.sh zexall path/to/pypy3
 JOBS=30 scripts/rung3.sh zexdoc path/to/pypy3
 scripts/rung4.sh path/to/z80test-1.2a   # directory holding the .tap files
 scripts/rung5.sh
-scripts/fetch_fuse_tests.sh            # FUSE 1.6.0 z80/tests into external/
-scripts/rung6.sh
+FUSE_TESTS=path/to/folder scripts/rung6.sh    # holding FUSE 1.6.0's tests.in and tests.expected
 scripts/bench.sh                       # the speed number, pinned to one core
 target/release/z80-bench bench/ix-loop.json   # secondary workloads, see bench/README.md
 scripts/rung7.sh

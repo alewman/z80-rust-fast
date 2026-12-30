@@ -94,18 +94,31 @@ on this code; they compare it with z80-python, the Python reference, not with a 
 Rungs 1, 2, 4, 5, 6 and 7 were rerun at commit `de64021` on 2026-12-22. Rung 3 takes hours
 on many processors; it last passed on 2026-10-13 at the merge `6c53d14`. For the merge after
 that (the opcode-fetch hook) the binaries rung 3 uses were shown to compile to the same
-machine code as before when no host uses the hook, and rung 3 was not repeated. No faults
-have been put into this crate on purpose to show the checks can fail.
+machine code as before when no host uses the hook, and rung 3 was not repeated. A rung whose
+files are missing, or whose z80-python is not the pinned commit, says `NOT RUN` and fails;
+`scripts/test_scripts.py` shows that, and that a crashed program does not pass.
+`scripts/seeded_faults.py` puts faults into a copy of the crate and shows which of them
+`cargo test` catches; none has been put in to show that the rungs can fail.
 [docs/status.md](docs/status.md) has every command, count, commit and date;
 [docs/fast.md](docs/fast.md) has the timing of every commit and each optimisation.
 
 ```console
-cargo test --release             # 25 tests, seconds, needs nothing else
+cargo test --release             # 40 tests, seconds, needs nothing else
 cargo build --release --no-default-features    # the no_std core alone
 scripts/fetch_z80python.sh       # the reference at its pinned commit, into external/
 scripts/fetch_test_vectors.sh    # SingleStepTests, about 580 MB, into external/
 scripts/rung1.sh && scripts/rung5.sh && scripts/rung7.sh && scripts/rung2.sh
+scripts/ladder.sh                # all of the above, rungs 4 and 6 and the lints (--zex, --faults)
 scripts/bench.sh                 # the benchmark, three layouts; needs zexall.com (docs/fast.md)
+```
+
+Rung 6 reads FUSE's `tests.in` and `tests.expected` (GPL-2.0, which no script here fetches) from
+the folder that `FUSE_TESTS` names, or from the `fuse-tests` tool of the emu-tools-gpl2 checkout
+that `EMU_TOOLS_GPL2` names. For rung 4 the reference has a script:
+
+```console
+external/z80-python/.venv/bin/python external/z80-python/scripts/fetch_z80test.py
+scripts/rung4.sh external/z80-python/validation/z80test_data
 ```
 
 ## Where it sits in the family
@@ -115,7 +128,7 @@ is the specification, where hardware behaviour is defined and corrected; the Rus
 transcribes it line by line and must match it after every instruction; the fast one (this)
 may optimise freely but must not change a result. A wrong behaviour found here is reported to
 z80-python, fixed there, and arrives here by merging z80-rust. This fork began at z80-rust
-`e01c9cd` and last merged it at `ecf8054`, which follows z80-python `4eb77a6`. The family's
+`e01c9cd` and last merged it at `19be3db`, which follows z80-python `4eb77a6`. The family's
 faster Mega Drive and Neo Geo boards, its Galaga sites and a WebAssembly build depend on it at
 a fixed revision; none of those repositories is public yet.
 
@@ -136,7 +149,7 @@ a fixed revision; none of those repositories is public yet.
 
 MIT, like both parents; see [LICENSE](LICENSE). The SingleStepTests corpus (MIT), the ZEX
 exercisers (GPL-2.0), z80test (MIT), and FUSE's tests (GPL-2.0) are external and not bundled.
-All are fetched and run or read as data, never copied or redistributed.
+FUSE's are not fetched here either. All are run or read as data, never copied or redistributed.
 
 The behaviour is z80-python's, by way of z80-rust, and so are its sources: Zilog's *Z80 CPU
 User Manual* (UM0080) and Sean Young's *The Undocumented Z80 Documented*. The checks are

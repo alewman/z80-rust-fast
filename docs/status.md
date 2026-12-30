@@ -2,8 +2,8 @@
 # Status
 
 Written 2026-12-22 against `main` at `de64021` (2026-12-13). This repository is the speed fork
-of z80-rust. It began at z80-rust `e01c9cd` and last merged z80-rust at `ecf8054`, which
-follows z80-python `4eb77a6`.
+of z80-rust. It began at z80-rust `e01c9cd` and last merged z80-rust at `19be3db` (2026-12-30,
+scripts, tests and documents only: `src/` is unchanged), which follows z80-python `4eb77a6`.
 
 Every identity count below is fidelity to z80-python, by the rungs z80-rust uses; none is
 evidence about the chip. This fork has no check that runs it side by side with z80-rust
@@ -21,9 +21,20 @@ is in [fast.md](fast.md).
 | 3. ZEXALL and ZEXDOC side by side with the reference, 116 segments of 50,000,000 records each | `JOBS=30 scripts/rung3.sh zexall <pypy3>`, then `zexdoc` | every segment identical, 5,764,169,474 records each | `6c53d14` (the merge of z80-rust at z80-python `b59c80b`, recorded as `b62891b`), 2026-10-13 |
 | 4. z80test 1.2a in Rust alone | `scripts/rung4.sh <directory of .tap files>` | `z80full`, `z80ccf`, `z80memptr`: `Result: all tests passed.` | `de64021`, 2026-12-22 |
 | 5. Thirteen interrupt, reset and `EI` manifests, both cores side by side | `scripts/rung5.sh` | 13 of 13 `traces are identical` | `de64021`, 2026-12-22 |
-| 6. FUSE 1.6.0, 1,356 cases | `scripts/rung6.sh` | `1350 agree, 6 expected divergences, 0 unexpected` | `de64021`, 2026-12-22 |
+| 6. FUSE 1.6.0, 1,356 cases | `scripts/rung6.sh <folder of FUSE's two files>`, or `FUSE_TESTS` | `1350 agree, 6 expected divergences, 0 unexpected` | `de64021`, 2026-12-22 |
 | 7. `instruction_timing` against the reference's | `scripts/rung7.sh` | `instruction_timing: 6180 forms, every answer identical` | `de64021`, 2026-12-22 |
-| Continuous integration: format, lints, tests, the `no_std` build, rungs 1, 2, 5, 6, 7 | `.github/workflows/ci.yml` | succeeded | `de64021`, 2026-12-13 |
+| Continuous integration: format, lints, tests, the `no_std` build, rungs 1, 2, 5, 6, 7 (6 no longer, since 2026-12-30) | `.github/workflows/ci.yml` | succeeded | `de64021`, 2026-12-13 |
+
+On 2026-12-30, on the merge of z80-rust `19be3db` (rustc 1.99.1; the reference at `4eb77a6`
+under CPython 3.14.4):
+
+| Check | Command | Count |
+| --- | --- | --- |
+| Tests | `cargo test --release` | 40 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 3 `fetched_bytes`, 12 `m1_cycles`, 3 `manifest_text`, 3 `rung1`) |
+| The scripts refuse missing, cut and crashed inputs | `scripts/test_scripts.py` | 16 passed |
+| Rungs 1, 2, 4, 5, 6 and 7, one by one | `scripts/rung1.sh` to `rung7.sh` | the counts above; rung 5 also ran the reference's own ten manifests, 23 of 23 |
+| The same rungs refuse | no inputs; one corpus file of 1,604; a cut `z80full.tap`; a cut `tests.in`; one register of `tests.expected` changed; a reference at another commit (rungs 1, 5 and 7) | each NOT RUN or failed |
+| The same rungs on a copy with three faults (no `EI` delay, Q never cleared, one access time changed) | rungs 1, 2, 4, 5 and 7 | each failed; rung 6 passed, FUSE's cases do not see these three |
 
 The runs of 2026-12-22 were made by hand in a fresh checkout on a shared Linux machine (rustc
 1.93.1; the reference at `4eb77a6` under CPython 3.14.4), one at a time.
@@ -54,14 +65,16 @@ program being built, not from a dependency.
   z80test runner identical, the trace producer and the SingleStepTests runner identical except
   for the placement of two library functions. That is the evidence that an unhooked host runs
   the code rung 3 last passed on. It is a comparison of two builds on one compiler, not a run.
-- **No faults have been put into this crate on purpose** to show the rungs can fail.
+- **Faults put into this crate on purpose**: three, for the rungs (above), none of which rung 6
+  sees and none tried on rung 3. `scripts/seeded_faults.py` tries `cargo test`; no run of it is
+  recorded here.
 - **The speed figures predate both merges from z80-rust** (2026-10-12 and 2026-12-13). The
   sweep of 2026-12-13 was on a loaded machine and shows only that the last merge changed
   nothing measurable.
 
 ## Upstream and downstream
 
-Upstream: z80-rust `main` is `ecf8054`, merged here. Nothing is waiting.
+Upstream: z80-rust is merged here up to `19be3db`.
 
 Downstream, read from each dependent's manifest on 2026-12-22:
 
@@ -100,9 +113,8 @@ paired on 2026-12-22 by subject and by an empty `git diff` between the two trees
 - A speed sweep on a quiet machine at the current `main`, and one measurement inside a
   dependent machine, with and without this fork.
 - Merge `provenance-owed` after z80-rust's.
-- This repository has no single script that runs every rung, no fault run, and no
+- This repository has no recorded run of `scripts/seeded_faults.py` and no
   `docs/not-kept.md`; the two optimisations tried and not kept are items 7 and 13 of fast.md,
-  "Optimizations". The family's newer speed forks have all three.
-- The next merge from z80-rust brings that repository's new `docs/status.md` and
-  `docs/transcription.md`. Keep this file as this fork's status and take transcription.md as
-  it is.
+  "Optimizations". The family's newer speed forks have both.
+- At a merge from z80-rust, keep this file as this fork's status and take that repository's
+  `docs/transcription.md` as it is.
