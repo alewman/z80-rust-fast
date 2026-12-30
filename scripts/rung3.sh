@@ -39,7 +39,7 @@ echo "writing checkpoints every $SEGMENT records into $DIR"
 
 echo "diffing $(ls "$DIR"/*.json | wc -l) segments, $JOBS at a time"
 export TRACE PYTHON
-ls "$DIR"/*.json | sort | xargs -P "$JOBS" -I{} sh -c \
+ls "$DIR"/*.json | sort | xargs -P "$JOBS" -I{} bash -o pipefail -c \
     '"$TRACE" "{}" 2>/dev/null | "$PYTHON" -m z80_python.conformance diff "{}" - > "{}.result" 2>&1; echo $? > "{}.status"'
 
 status=0

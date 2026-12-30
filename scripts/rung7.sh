@@ -12,6 +12,9 @@ trap 'rm -r "$WORK"' EXIT
 "$PYTHON" -I "$ROOT/scripts/timing_reference.py" inputs > "$WORK/inputs"
 "$PYTHON" -I "$ROOT/scripts/timing_reference.py" answers < "$WORK/inputs" > "$WORK/reference"
 "$ROOT/target/release/z80-timing" < "$WORK/inputs" > "$WORK/port"
+for side in inputs reference port; do
+    [ -s "$WORK/$side" ] || { echo "rung 7: NOT RUN: no $side"; exit 2; }
+done
 if cmp -s "$WORK/reference" "$WORK/port"; then
     echo "instruction_timing: $(wc -l < "$WORK/inputs") forms, every answer identical"
 else
