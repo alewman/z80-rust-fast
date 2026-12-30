@@ -16,7 +16,7 @@ LGPL source was opened for this audit.
 | `src/bin/z80-fuse.rs` | re-written 2026-12-02 as a transcription of z80-python's new `validation/fuse_runner.py`, which was written from a description in words of FUSE's two data files (z80-python `docs/fuse-test-format.md`); the old file, a transcription of the old runner whose provenance was unclear, was replaced whole. FUSE's code (`coretest.c`) was not opened for either | FUSE GPL-2.0 (data format facts only) | clean |
 | `src/bin/z80-z80test.rs`, `z80-vectors.rs`, `z80-trace.rs`, `z80-timing.rs`, `src/conformance.rs`, `src/trace.rs` | own runners for the fetched oracles and z80-python's trace schema | ours | clean |
 | `tests/data/*`, `conformance/*` | copies of z80-python's example manifests and traces (MIT, named in `tests/data/README.md`) | MIT | clean |
-| `scripts/fetch_*.sh`, `rung*.sh`, `timing_reference.py` | own; fetch SingleStepTests (MIT), z80test (MIT), FUSE 1.6.0 tests (GPL-2.0), ZEX (GPL-2.0), never committed | as stated | clean |
+| `scripts/fetch_*.sh`, `rung*.sh`, `timing_reference.py` | own; fetch z80-python (MIT), SingleStepTests (MIT) and the FUSE 1.6.0 tests (GPL-2.0), never committed; z80test (MIT) comes by z80-python's script, ZEX (GPL-2.0) by hand | as stated | clean |
 | `bench/*.json`, `scripts/bench.*`, `scripts/pgo.sh`, `tools/expand_dispatch.py`, `tools/sample-profile.py`, `tests/fetched_bytes.rs` | own speed work, gated against z80-rust and the reference | ours | clean |
 
 `docs/build-record.md` records ZEX binaries fetched from anotherlin/z80emu's
