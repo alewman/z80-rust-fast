@@ -37,7 +37,8 @@ best=""
 best_layout=""
 for layout in $LAYOUTS; do
     if [ "$layout" = default ]; then
-        cargo build --release -q --manifest-path "$ROOT/Cargo.toml"
+        # --target-dir: a CARGO_TARGET_DIR of the caller's would leave an old program to be timed.
+        cargo build --release -q --manifest-path "$ROOT/Cargo.toml" --target-dir "$ROOT/target"
         bin="$ROOT/target/release/z80-bench"
     else
         RUSTFLAGS="${FLAGS[$layout]}" CARGO_TARGET_DIR="$ROOT/target/layout-$layout" \

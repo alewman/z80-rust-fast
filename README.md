@@ -128,7 +128,7 @@ is the specification, where hardware behaviour is defined and corrected; the Rus
 transcribes it line by line and must match it after every instruction; the fast one (this)
 may optimise freely but must not change a result. A wrong behaviour found here is reported to
 z80-python, fixed there, and arrives here by merging z80-rust. This fork began at z80-rust
-`e01c9cd` and last merged it at `19be3db`, which follows z80-python `4eb77a6`. The family's
+`e01c9cd` and last merged it at `da6dd83`, which follows z80-python `4eb77a6`. The family's
 faster Mega Drive and Neo Geo boards, its Galaga sites and a WebAssembly build depend on it at
 a fixed revision; none of those repositories is public yet.
 

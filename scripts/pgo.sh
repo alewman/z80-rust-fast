@@ -19,7 +19,13 @@ PROFDATA=${PROFDATA:-"$HOME/.rustup/toolchains/$version-x86_64-unknown-linux-gnu
 [ -x "$PROFDATA" ] || { echo "llvm-profdata not found at $PROFDATA" >&2; exit 2; }
 base_flags=$(sed -n 's/^rustflags = \["-C", "\(.*\)"\]$/-C \1/p' "$ROOT/.cargo/config.toml")
 profiles="$ROOT/target/pgo-profiles"
-rm -rf "$profiles"
+# An earlier run's profiles must not be merged into this one's.
+if [ -d "$profiles" ]; then
+    case $profiles in
+        ?*/target/pgo-profiles) rm -r -- "$profiles" ;;
+        *) echo "pgo: not removing $profiles" >&2; exit 2 ;;
+    esac
+fi
 mkdir -p "$profiles"
 
 echo "instrumented build"

@@ -83,9 +83,11 @@ class Scripts(unittest.TestCase):
                 self.assertIn("NOT RUN: another commit", text)
 
     def test_the_ladder_is_green_only_when_every_step_passes(self):
-        (self.root / "scripts" / "test_scripts.py").write_text("")
-        (self.root / "scripts" / "make_digests.py").write_text("")
-        self.python = self.program("python", PYTHON.replace("*) exit 99", "*make_digests.py*) ;; *) exit 99"))
+        made = ("make_digests.py", "gen_access_timing.py")
+        for name in ("test_scripts.py", *made):
+            (self.root / "scripts" / name).write_text("")
+        runs_them = PYTHON.replace("*) exit 99", '*" --check") python3 "$2" ;; *) exit 99')
+        self.python = self.program("python", runs_them)
         for number in (2, 3, 4):  # their inputs are not here; tested by themselves
             self.program(f"scripts/rung{number}.sh", "exit 0")
         self.program("target/release/z80-fuse", "exit 0")
@@ -104,13 +106,11 @@ class Scripts(unittest.TestCase):
         self.assertEqual(status, 1, text)
         self.assertIn("rung 6: NOT RUN: ", text)
         self.assertIn("LADDER RED: rung 6 (exit 2);", text)
-        for name in (*names, "../bin/cargo", "test_scripts.py", "make_digests.py"):
+        for name in (*names, "../bin/cargo", "test_scripts.py", *made):
             path = self.root / "scripts" / name
             before = path.read_text()
             body = "import sys; sys.exit(1)\n" if name.endswith(".py") else "#!/bin/bash\nexit 2\n"
             path.write_text(body)
-            if name == "make_digests.py":
-                self.program("python", PYTHON)  # it answers 99 to what it does not know
             with self.subTest(name):
                 status, text = ladder()
                 self.assertEqual(status, 1, text)
@@ -129,6 +129,35 @@ class Scripts(unittest.TestCase):
                 with self.subTest(name, body=body):
                     self.program("target/release/z80-trace", body)
                     self.assertEqual(self.run_script(name, *arguments)[0], expected)
+
+    def test_the_rungs_judge_what_was_just_built(self):
+        """Programs that pass are left from before, and cargo now makes ones that fail."""
+        self.program("bin/sha256sum", "cat > /dev/null")
+        inputs = self.fuse_folder("inputs")
+        for name in ("z80full", "z80ccf", "z80memptr"):
+            (inputs / f"{name}.tap").write_text("ours\n")
+        whole = "TOTAL: 1604000 passed, 0 failed, 0 not implemented / 1604000 cases"
+        old = {"z80-trace": "echo trace", "z80-timing": "cat", "z80-vectors": f"echo '{whole}'",
+               "z80-z80test": "exit 0", "z80-fuse": "exit 0"}  # fmt: skip
+        cargo = f"""target=${{CARGO_TARGET_DIR:-{self.root}/target}}
+            while [ $# != 0 ]; do if [ "$1" = --target-dir ]; then target=$2; fi; shift; done
+            folder=$target/${{CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}}release
+            mkdir -p "$folder"
+            for name in {" ".join(old)}; do
+                printf '#!/bin/bash\\nexit 1\\n' > "$folder/$name"; chmod +x "$folder/$name"
+            done"""
+        rungs = {1: (self.root, self.python), 2: (inputs,), 3: ("zexall", self.python), 4: (inputs,),
+                 5: (self.python,), 6: (inputs,), 7: (self.python,)}  # fmt: skip
+        elsewhere = {"CARGO_TARGET_DIR": str(self.root / "elsewhere")}
+        for environment in ({}, elsewhere, {"CARGO_BUILD_TARGET": "another-machine"}):
+            for number, arguments in rungs.items():
+                with self.subTest(rung=number, **environment):
+                    for name, body in old.items():
+                        self.program(f"target/release/{name}", body)
+                    for makes, passes in (("exit 0", True), (cargo, False)):
+                        self.program("bin/cargo", makes)
+                        status, text = self.run_script(f"rung{number}.sh", *arguments, SEGMENT="0", **environment)
+                        self.assertEqual(status == 0, passes, text)
 
     def test_rung5_without_all_its_manifests_is_not_run(self):
         folder = self.root / "conformance" / "interrupts"

@@ -2,8 +2,8 @@
 # Status
 
 Written 2026-12-22 against `main` at `de64021` (2026-12-13). This repository is the speed fork
-of z80-rust. It began at z80-rust `e01c9cd` and last merged z80-rust at `19be3db` (2026-12-30,
-scripts, tests and documents only: `src/` is unchanged), which follows z80-python `4eb77a6`.
+of z80-rust. It began at z80-rust `e01c9cd` and last merged z80-rust at `da6dd83` (2026-12-30,
+scripts, tests and documents; in `src/` two comments), which follows z80-python `4eb77a6`.
 
 Every identity count below is fidelity to z80-python, by the rungs z80-rust uses; none is
 evidence about the chip. This fork has no check that runs it side by side with z80-rust
@@ -25,13 +25,16 @@ is in [fast.md](fast.md).
 | 7. `instruction_timing` against the reference's | `scripts/rung7.sh` | `instruction_timing: 6180 forms, every answer identical` | `de64021`, 2026-12-22 |
 | Continuous integration: format, lints, tests, the `no_std` build, rungs 1, 2, 5, 6, 7 (6 no longer, since 2026-12-30) | `.github/workflows/ci.yml` | succeeded | `de64021`, 2026-12-13 |
 
-On 2026-12-30, on the merge of z80-rust `19be3db` (rustc 1.99.1; the reference at `4eb77a6`
+On 2026-12-30, on the merges of z80-rust `19be3db` (the rungs one by one, and their refusals) and
+`da6dd83` (the rest, and rungs 5 and 6 again) (rustc 1.99.1; the reference at `4eb77a6`
 under CPython 3.14.4):
 
 | Check | Command | Count |
 | --- | --- | --- |
 | Tests | `cargo test --release` | 40 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 3 `fetched_bytes`, 12 `m1_cycles`, 3 `manifest_text`, 3 `rung1`) |
-| The scripts refuse missing, cut and crashed inputs | `scripts/test_scripts.py` | 16 passed |
+| Digests are what the reference gives | `scripts/make_digests.py --check` (in the reference's environment) | 1,814 digests, current |
+| The access-timing table is the reference's | `scripts/gen_access_timing.py --check` (the same) | 1,604 entries, current |
+| The scripts refuse missing, cut and crashed inputs, and an old build | `scripts/test_scripts.py` | 17 passed |
 | Rungs 1, 2, 4, 5, 6 and 7, one by one | `scripts/rung1.sh` to `rung7.sh` | the counts above; rung 5 also ran the reference's own ten manifests, 23 of 23 |
 | The same rungs refuse | no inputs; one corpus file of 1,604; a cut `z80full.tap`; a cut `tests.in`; one register of `tests.expected` changed; a reference at another commit (rungs 1, 5 and 7) | each NOT RUN or failed |
 | The same rungs on a copy with three faults (no `EI` delay, Q never cleared, one access time changed) | rungs 1, 2, 4, 5 and 7 | each failed; rung 6 passed, FUSE's cases do not see these three |
@@ -74,7 +77,7 @@ program being built, not from a dependency.
 
 ## Upstream and downstream
 
-Upstream: z80-rust is merged here up to `19be3db`.
+Upstream: z80-rust is merged here up to `da6dd83`.
 
 Downstream, read from each dependent's manifest on 2026-12-22:
 
