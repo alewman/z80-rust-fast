@@ -69,13 +69,20 @@ merge anyway (below). The layout sweep (`scripts/bench.sh`, three rounds alterna
 before/after on CPU 4 of a loaded machine) gave minimums of 17.73 / 17.99 s (default),
 17.90 / 18.01 s (noalign), 17.60 / 17.43 s (nf5): noise either way, as identical code says.
 
+**Merged with z80-rust at z80-python `ba08ba6` (2026-12-31): P/V after an interrupt that
+follows `LD A,I` or `LD A,R`.** The mark is a second bit in the byte that already held the
+delay after `EI`, so `step()` still makes one test of one byte, and the new work is in the
+cold interrupt path and in the two instructions. All rungs but rung 3 were run on the merge;
+their counts, the ZEX runs made in rung 3's place and the timings are in
+[status.md](status.md).
+
 ## Certification
 
 Pinned oracles, as `docs/conformance.md` in z80-python requires:
 
 | What | Version |
 | --- | --- |
-| z80-python (reference core and conformance kit) | main at commit `4eb77a6`, the merge of the optional `read_m1` hook (tree `5c5b7e3`, the same as `5434349`). Earlier pins: `b59c80b` (`b62891b` before z80-python's history rewrite: after 0.4.0, the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table), `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
+| z80-python (reference core and conformance kit) | main at commit `ba08ba6` (P/V after an interrupt that follows `LD A,I` or `LD A,R`). Earlier pins: `4eb77a6` (the optional `read_m1` hook), `b59c80b` (`b62891b` before z80-python's history rewrite: after 0.4.0, the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table), `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
 | Trace schema | version 1 |
 | SingleStepTests/z80 corpus | revision `ebe1875d48f374bcfd4b505d8eb8ee751568b5f7` |
 | raxoft/z80test | release 1.2a |
@@ -111,7 +118,7 @@ source-level optimization) and at the fork point. CI
 ### Reproducing
 
 ```text
-scripts/fetch_z80python.sh           # z80-python at 4eb77a6 into external/, with a venv
+scripts/fetch_z80python.sh           # z80-python at ba08ba6 into external/, with a venv
 scripts/fetch_test_vectors.sh        # SingleStepTests/z80 at the pinned revision into external/
 scripts/rung1.sh
 scripts/rung2.sh
