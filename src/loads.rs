@@ -3,7 +3,7 @@
 //!
 //! Transcribed from `z80_python/_loads.py`.
 
-use crate::core::{Bus, Z80};
+use crate::core::{Bus, AFTER_LD_A_IR, Z80};
 use crate::flags::{Flags, FLAG_C, FLAG_PV, SZP};
 
 impl<B: Bus> Z80<B> {
@@ -107,6 +107,8 @@ impl<B: Bus> Z80<B> {
             | (SZP[usize::from(value)] & !FLAG_PV)
             | if self.iff2 { FLAG_PV } else { 0 };
         self.f = Flags::new(f);
+        // A maskable interrupt accepted before the next instruction clears that PV.
+        self.ei_delay |= AFTER_LD_A_IR;
         self.update_q(true);
         9
     }
@@ -121,6 +123,8 @@ impl<B: Bus> Z80<B> {
             | (SZP[usize::from(value)] & !FLAG_PV)
             | if self.iff2 { FLAG_PV } else { 0 };
         self.f = Flags::new(f);
+        // A maskable interrupt accepted before the next instruction clears that PV.
+        self.ei_delay |= AFTER_LD_A_IR;
         self.update_q(true);
         9
     }
